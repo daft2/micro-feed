@@ -1,50 +1,88 @@
-# Welcome to your Expo app 👋
+# Micro Feed
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A React Native app with Supabase authentication.
 
-## Get started
+## Features
 
-1. Install dependencies
+- **Authentication System**: Sign up, sign in, and sign out functionality
+- **Multiple Sign-in Methods**: Password-based authentication and magic link authentication
+- **User Profile**: Display user information including username, email, and account details
+- **Protected Routes**: Automatic redirection based on authentication state
+- **Modern UI**: Clean and responsive design with proper keyboard handling
 
+## Setup
+
+1. **Environment Variables**: Make sure you have the following environment variables set:
+   ```
+   EXPO_PUBLIC_SUPABASE_URL=your_supabase_url
+   EXPO_PUBLIC_SUPABASE_API_KEY=your_supabase_anon_key
+   ```
+
+2. **Install Dependencies**:
    ```bash
    npm install
    ```
 
-2. Start the app
-
+3. **Run the App**:
    ```bash
-   npx expo start
+   npm start
    ```
 
-In the output, you'll find options to open the app in a
+## Authentication Flow
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+1. **App Launch**: The app checks for existing authentication
+2. **Unauthenticated Users**: Redirected to the login screen
+3. **Login Options**: Users can choose between:
+   - **Password Authentication**: Traditional email/password login
+   - **Magic Link**: Email-based sign-in without password
+4. **Signup**: New users can create accounts with username, email, and password
+5. **Profile Screen**: After successful authentication, users see their profile
+6. **Sign Out**: Users can sign out and return to the login screen
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Authentication Methods
 
-## Get a fresh project
+### Password Authentication
+- Traditional email/password combination
+- Secure and familiar for most users
 
-When you're ready, run:
+### Magic Link Authentication
+- Passwordless sign-in via email
+- Users receive a secure link in their email
+- Click the link to automatically sign in
+- Great for users who forget passwords or prefer passwordless auth
 
-```bash
-npm run reset-project
+## Screens
+
+- **Index (`/`)**: Loading screen that redirects based on auth state
+- **Login (`/login`)**: Authentication screen with multiple sign-in options
+- **Profile (`/profile`)**: User profile display with account information
+
+## Supabase Configuration
+
+The app uses Supabase for authentication. Make sure your Supabase project has:
+- Authentication enabled
+- Email confirmation settings configured
+- Magic link authentication enabled in Auth > Settings
+- Proper RLS policies set up
+- Email templates configured for magic links
+
+## Dependencies
+
+- React Native with Expo
+- Supabase JS client
+- React Navigation (Expo Router)
+- AsyncStorage for session persistence
+- React Query for data management
+
+## File Structure
+
 ```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+app/
+├── _layout.tsx          # Root layout with AuthProvider
+├── index.tsx            # Main entry point with auth routing
+├── login.tsx            # Login/signup screen with magic link option
+└── profile.tsx          # User profile screen
+lib/
+├── supabase.ts          # Supabase client configuration
+└── auth-context.tsx     # Authentication context and hooks
+```

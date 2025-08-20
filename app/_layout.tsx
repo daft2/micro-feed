@@ -6,6 +6,8 @@ import {
 } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import "react-native-gesture-handler";
+import { AuthProvider } from "../lib/auth-context";
+import { MagicLinkHandler } from "../lib/magic-link-handler";
 
 // Configure onlineManager for React Native
 onlineManager.setEventListener((setOnline) => {
@@ -27,7 +29,16 @@ const queryClient = new QueryClient({
 export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Stack />
+      <AuthProvider>
+        <MagicLinkHandler />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+          }}
+        >
+          <Stack.Screen name="index" />
+        </Stack>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
