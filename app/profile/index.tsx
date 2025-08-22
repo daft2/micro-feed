@@ -9,11 +9,14 @@ import {
 } from "react-native";
 import Icon from "react-native-remix-icon";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { ThemeToggle } from "../../components/ThemeToggle";
 import { useAuth } from "../../lib/auth-context";
+import { useThemeColors } from "../../lib/hooks/useThemeColors";
 
 export default function ProfileScreen() {
   const { user, signOut } = useAuth();
   const router = useRouter();
+  const colors = useThemeColors();
 
   const handleSignOut = async () => {
     try {
@@ -29,70 +32,108 @@ export default function ProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: colors.background }]}
+    >
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: colors.backgroundCard }]}>
         <TouchableOpacity
-          style={styles.backButton}
+          style={[
+            styles.backButton,
+            { backgroundColor: colors.backgroundSecondary },
+          ]}
           onPress={goToHome}
           accessibilityLabel="Go back to home"
           accessibilityHint="Double tap to return to the home screen"
           accessibilityRole="button"
         >
-          <Icon name="arrow-left-s-line" size={24} color="#1E293B" />
+          <Icon name="arrow-left-s-line" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Profile</Text>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>
+          Profile
+        </Text>
         <View style={styles.headerSpacer} />
       </View>
 
       <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
         {/* Profile Hero Section */}
-        <View style={styles.profileHero}>
+        <View
+          style={[
+            styles.profileHero,
+            { backgroundColor: colors.backgroundCard },
+          ]}
+        >
           <View style={styles.avatarContainer}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
+            <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
+              <Text style={[styles.avatarText, { color: colors.textInverse }]}>
                 {user?.email?.charAt(0).toUpperCase() || "U"}
               </Text>
             </View>
-            <View style={styles.avatarBadge}>
+            <View
+              style={[styles.avatarBadge, { backgroundColor: colors.success }]}
+            >
               <Icon name="check-line" size={12} color="white" />
             </View>
           </View>
 
-          <Text style={styles.displayName}>
+          <Text style={[styles.displayName, { color: colors.text }]}>
             {user?.email?.split("@")[0] || "User"}
           </Text>
-          <Text style={styles.email}>{user?.email}</Text>
+          <Text style={[styles.email, { color: colors.textSecondary }]}>
+            {user?.email}
+          </Text>
 
-          <View style={styles.statsContainer}>
+          <View
+            style={[
+              styles.statsContainer,
+              { backgroundColor: colors.backgroundSecondary },
+            ]}
+          >
             <View style={styles.statItem}>
-              <Text style={styles.statNumber}>0</Text>
-              <Text style={styles.statLabel}>Posts</Text>
+              <Text style={[styles.statNumber, { color: colors.text }]}>0</Text>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+                Posts
+              </Text>
             </View>
-            <View style={styles.statDivider} />
+            <View
+              style={[styles.statDivider, { backgroundColor: colors.border }]}
+            />
             <View style={styles.statItem}>
-              <Text style={styles.statNumber}>0</Text>
-              <Text style={styles.statLabel}>Likes</Text>
+              <Text style={[styles.statNumber, { color: colors.text }]}>0</Text>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+                Likes
+              </Text>
             </View>
-            <View style={styles.statDivider} />
+            <View
+              style={[styles.statDivider, { backgroundColor: colors.border }]}
+            />
             <View style={styles.statItem}>
-              <Text style={styles.statNumber}>0</Text>
-              <Text style={styles.statLabel}>Following</Text>
+              <Text style={[styles.statNumber, { color: colors.text }]}>0</Text>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+                Following
+              </Text>
             </View>
           </View>
         </View>
 
+        {/* Theme Toggle Section */}
+        <ThemeToggle />
+
         {/* Sign Out Section */}
         <View style={styles.signOutSection}>
           <TouchableOpacity
-            style={styles.signOutButton}
+            style={[styles.signOutButton, { backgroundColor: colors.error }]}
             onPress={handleSignOut}
             accessibilityLabel="Sign out of your account"
             accessibilityHint="Double tap to sign out and return to login screen"
             accessibilityRole="button"
           >
             <Icon name="logout-box-r-line" size={20} color="white" />
-            <Text style={styles.signOutButtonText}>Sign Out</Text>
+            <Text
+              style={[styles.signOutButtonText, { color: colors.textInverse }]}
+            >
+              Sign Out
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -151,7 +192,6 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: "#6366F1",
     justifyContent: "center",
     alignItems: "center",
     shadowColor: "#6366F1",
@@ -163,7 +203,6 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 36,
     fontWeight: "700",
-    color: "white",
   },
   avatarBadge: {
     position: "absolute",
@@ -172,7 +211,6 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: "#10B981",
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 3,
@@ -181,18 +219,15 @@ const styles = StyleSheet.create({
   displayName: {
     fontSize: 28,
     fontWeight: "700",
-    color: "#1E293B",
     marginBottom: 8,
   },
   email: {
     fontSize: 16,
-    color: "#64748B",
     marginBottom: 24,
   },
   statsContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#F8FAFC",
     borderRadius: 16,
     paddingHorizontal: 24,
     paddingVertical: 16,
@@ -204,18 +239,15 @@ const styles = StyleSheet.create({
   statNumber: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#1E293B",
     marginBottom: 4,
   },
   statLabel: {
     fontSize: 12,
-    color: "#64748B",
     fontWeight: "500",
   },
   statDivider: {
     width: 1,
     height: 30,
-    backgroundColor: "#E2E8F0",
     marginHorizontal: 20,
   },
   quickActions: {
@@ -224,7 +256,6 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   actionCard: {
-    backgroundColor: "white",
     flexDirection: "row",
     alignItems: "center",
     padding: 20,
@@ -239,7 +270,6 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: "#F1F5F9",
     justifyContent: "center",
     alignItems: "center",
     marginRight: 16,
@@ -250,12 +280,10 @@ const styles = StyleSheet.create({
   actionTitle: {
     fontSize: 16,
     fontWeight: "600",
-    color: "#1E293B",
     marginBottom: 4,
   },
   actionSubtitle: {
     fontSize: 14,
-    color: "#64748B",
   },
   accountSection: {
     paddingHorizontal: 20,
@@ -265,11 +293,9 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#1E293B",
     marginBottom: 16,
   },
   accountCard: {
-    backgroundColor: "white",
     borderRadius: 20,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 4 },
@@ -285,7 +311,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: "#F1F5F9",
   },
   accountItemLeft: {
     flexDirection: "row",
@@ -293,7 +318,6 @@ const styles = StyleSheet.create({
   },
   accountItemText: {
     fontSize: 16,
-    color: "#1E293B",
     marginLeft: 12,
     fontWeight: "500",
   },
@@ -303,7 +327,6 @@ const styles = StyleSheet.create({
     paddingBottom: 40,
   },
   signOutButton: {
-    backgroundColor: "#EF4444",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -317,7 +340,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   signOutButtonText: {
-    color: "white",
     fontSize: 16,
     fontWeight: "600",
   },

@@ -9,6 +9,7 @@ import React from "react";
 import "react-native-gesture-handler";
 import { Toast } from "../components/Toast";
 import { AuthProvider } from "../lib/auth-context";
+import { ThemeProvider } from "../lib/contexts/ThemeContext";
 import { ToastProvider, useToast } from "../lib/contexts/ToastContext";
 import { MagicLinkHandler } from "../lib/magic-link-handler";
 
@@ -58,11 +59,13 @@ function AppContent() {
 export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <ToastProvider>
-          <AppContent />
-        </ToastProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <ToastProvider>
+            <AppContent />
+          </ToastProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

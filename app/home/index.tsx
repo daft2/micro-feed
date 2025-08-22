@@ -16,6 +16,7 @@ import { PostItem } from "../../components/PostItem";
 import { useAuth } from "../../lib/auth-context";
 import { useToast } from "../../lib/contexts/ToastContext";
 import { usePosts } from "../../lib/hooks/usePosts";
+import { useThemeColors } from "../../lib/hooks/useThemeColors";
 import { Post } from "../../lib/types/post";
 
 export default function HomeScreen() {
@@ -23,6 +24,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const [filter, setFilter] = useState<"all" | "mine">("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const colors = useThemeColors();
   const {
     posts,
     isLoading,
@@ -68,51 +70,70 @@ export default function HomeScreen() {
     () =>
       isFetchingNextPage ? (
         <View style={styles.footerLoader}>
-          <ActivityIndicator size="small" color="#6366F1" />
-          <Text style={styles.footerText}>Loading more posts...</Text>
+          <ActivityIndicator size="small" color={colors.primary} />
+          <Text style={[styles.footerText, { color: colors.textSecondary }]}>
+            Loading more posts...
+          </Text>
         </View>
       ) : null,
-    [isFetchingNextPage]
+    [isFetchingNextPage, colors]
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: colors.background }]}
+    >
       {/* Header Section */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.greeting}>Welcome back!</Text>
-          <Text style={styles.userName}>
+          <Text style={[styles.greeting, { color: colors.text }]}>
+            Welcome back!
+          </Text>
+          <Text style={[styles.userName, { color: colors.textSecondary }]}>
             {user?.email?.split("@")[0] || "User"}
           </Text>
         </View>
         <View style={styles.headerActions}>
           <TouchableOpacity
-            style={styles.profileButton}
+            style={[
+              styles.profileButton,
+              { backgroundColor: colors.backgroundCard },
+            ]}
             onPress={goToProfile}
             accessibilityLabel="Go to profile"
             accessibilityHint="Double tap to navigate to your profile"
             accessibilityRole="button"
           >
-            <Icon name="user-line" size={20} color="#6c757d" />
+            <Icon name="user-line" size={20} color={colors.textTertiary} />
           </TouchableOpacity>
         </View>
       </View>
 
       {/* Enhanced Header with Actions */}
-      <View style={styles.enhancedHeader}>
+      <View
+        style={[
+          styles.enhancedHeader,
+          { backgroundColor: colors.backgroundSecondary },
+        ]}
+      >
         <View style={styles.headerContent}>
           <View style={styles.headerText}>
-            <Text style={styles.headerTitle}>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>
               {filter === "all" ? "Global Feed" : "My Posts"}
             </Text>
-            <Text style={styles.headerSubtitle}>
+            <Text
+              style={[styles.headerSubtitle, { color: colors.textSecondary }]}
+            >
               {filter === "all"
                 ? "Discover amazing posts from the community"
                 : "Your personal collection of thoughts and ideas"}
             </Text>
           </View>
           <TouchableOpacity
-            style={styles.createPostButton}
+            style={[
+              styles.createPostButton,
+              { backgroundColor: colors.primary },
+            ]}
             onPress={() => router.push("/create-post")}
             accessibilityLabel="Create new post"
             accessibilityHint="Double tap to create a new post"
@@ -124,12 +145,20 @@ export default function HomeScreen() {
 
         {/* Search Input */}
         <View style={styles.searchContainer}>
-          <View style={styles.searchInputContainer}>
-            <Icon name="search-line" size={20} color="#94A3B8" />
+          <View
+            style={[
+              styles.searchInputContainer,
+              {
+                backgroundColor: colors.backgroundCard,
+                borderColor: colors.border,
+              },
+            ]}
+          >
+            <Icon name="search-line" size={20} color={colors.textTertiary} />
             <TextInput
-              style={styles.searchInput}
+              style={[styles.searchInput, { color: colors.text }]}
               placeholder="Search posts..."
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.textTertiary}
               value={searchQuery}
               onChangeText={setSearchQuery}
               accessibilityLabel="Search posts"
@@ -137,23 +166,41 @@ export default function HomeScreen() {
             />
             {searchQuery.length > 0 && (
               <TouchableOpacity
-                style={styles.clearSearchButton}
+                style={[
+                  styles.clearSearchButton,
+                  { backgroundColor: colors.backgroundSecondary },
+                ]}
                 onPress={() => setSearchQuery("")}
                 accessibilityLabel="Clear search"
                 accessibilityHint="Double tap to clear search query"
               >
-                <Icon name="close-line" size={16} color="#94A3B8" />
+                <Icon name="close-line" size={16} color={colors.textTertiary} />
               </TouchableOpacity>
             )}
           </View>
         </View>
 
         {/* Modern Filter Toggle */}
-        <View style={styles.filterContainer}>
+        <View
+          style={[
+            styles.filterContainer,
+            { backgroundColor: colors.backgroundSecondary },
+          ]}
+        >
           <TouchableOpacity
             style={[
               styles.filterTab,
-              filter === "all" && styles.filterTabActive,
+              {
+                backgroundColor: colors.backgroundCard,
+                borderColor: colors.border,
+              },
+              filter === "all" && [
+                styles.filterTabActive,
+                {
+                  backgroundColor: colors.primaryLight,
+                  borderColor: colors.primary,
+                },
+              ],
             ]}
             onPress={() => setFilter("all")}
             accessibilityLabel="Show all posts"
@@ -164,11 +211,15 @@ export default function HomeScreen() {
             <Icon
               name="home-4-line"
               size={16}
-              color={filter === "all" ? "#6366F1" : "#94A3B8"}
+              color={filter === "all" ? colors.primary : colors.textTertiary}
             />
             <Text
               style={[
                 styles.filterTabText,
+                {
+                  color:
+                    filter === "all" ? colors.primary : colors.textSecondary,
+                },
                 filter === "all" && styles.filterTabTextActive,
               ]}
             >
@@ -178,7 +229,17 @@ export default function HomeScreen() {
           <TouchableOpacity
             style={[
               styles.filterTab,
-              filter === "mine" && styles.filterTabActive,
+              {
+                backgroundColor: colors.backgroundCard,
+                borderColor: colors.border,
+              },
+              filter === "mine" && [
+                styles.filterTabActive,
+                {
+                  backgroundColor: colors.primaryLight,
+                  borderColor: colors.primary,
+                },
+              ],
             ]}
             onPress={() => setFilter("mine")}
             accessibilityLabel="Show my posts"
@@ -189,11 +250,15 @@ export default function HomeScreen() {
             <Icon
               name="user-line"
               size={16}
-              color={filter === "mine" ? "#6366F1" : "#94A3B8"}
+              color={filter === "mine" ? colors.primary : colors.textTertiary}
             />
             <Text
               style={[
                 styles.filterTabText,
+                {
+                  color:
+                    filter === "mine" ? colors.primary : colors.textSecondary,
+                },
                 filter === "mine" && styles.filterTabTextActive,
               ]}
             >
@@ -207,21 +272,33 @@ export default function HomeScreen() {
       <View style={styles.postsContainer}>
         {isLoading ? (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#6366F1" />
-            <Text style={styles.loadingText}>Loading posts...</Text>
+            <ActivityIndicator size="large" color={colors.primary} />
+            <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
+              Loading posts...
+            </Text>
           </View>
         ) : isError ? (
           <View style={styles.errorContainer}>
-            <Text style={styles.errorTitle}>Something went wrong</Text>
-            <Text style={styles.errorMessage}>Failed to load posts</Text>
+            <Text style={[styles.errorTitle, { color: colors.error }]}>
+              Something went wrong
+            </Text>
+            <Text
+              style={[styles.errorMessage, { color: colors.textSecondary }]}
+            >
+              Failed to load posts
+            </Text>
             <TouchableOpacity
-              style={styles.retryButton}
+              style={[styles.retryButton, { backgroundColor: colors.primary }]}
               onPress={() => refetch()}
               accessibilityLabel="Retry loading posts"
               accessibilityHint="Double tap to try loading posts again"
               accessibilityRole="button"
             >
-              <Text style={styles.retryButtonText}>Tap to retry</Text>
+              <Text
+                style={[styles.retryButtonText, { color: colors.textInverse }]}
+              >
+                Tap to retry
+              </Text>
             </TouchableOpacity>
           </View>
         ) : posts.length > 0 ? (
@@ -248,8 +325,8 @@ export default function HomeScreen() {
               <RefreshControl
                 refreshing={isLoading}
                 onRefresh={handleRefresh}
-                colors={["#6366F1"]}
-                tintColor="#6366F1"
+                colors={[colors.primary]}
+                tintColor={colors.primary}
               />
             }
             showsVerticalScrollIndicator={false}
@@ -257,25 +334,39 @@ export default function HomeScreen() {
         ) : (
           <View style={styles.emptyContainer}>
             <View style={styles.emptyIcon}>
-              <Icon name="file-text-line" size={48} color="#94A3B8" />
+              <Icon
+                name="file-text-line"
+                size={48}
+                color={colors.textTertiary}
+              />
             </View>
-            <Text style={styles.emptyTitle}>
+            <Text style={[styles.emptyTitle, { color: colors.text }]}>
               {filter === "mine" ? "No posts yet" : "No posts available"}
             </Text>
-            <Text style={styles.emptySubtitle}>
+            <Text
+              style={[styles.emptySubtitle, { color: colors.textSecondary }]}
+            >
               {filter === "mine"
                 ? "Be the first to share something!"
                 : "Check back later for new posts"}
             </Text>
             {filter === "mine" && (
               <TouchableOpacity
-                style={styles.createFirstPostButton}
+                style={[
+                  styles.createFirstPostButton,
+                  { backgroundColor: colors.primary },
+                ]}
                 onPress={() => router.push("/create-post")}
                 accessibilityLabel="Create your first post"
                 accessibilityHint="Double tap to create your first post"
                 accessibilityRole="button"
               >
-                <Text style={styles.createFirstPostButtonText}>
+                <Text
+                  style={[
+                    styles.createFirstPostButtonText,
+                    { color: colors.textInverse },
+                  ]}
+                >
                   Create First Post
                 </Text>
               </TouchableOpacity>
@@ -290,10 +381,8 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#f8f9fa",
   },
   header: {
-    backgroundColor: "white",
     paddingTop: 16,
     paddingBottom: 24,
     paddingHorizontal: 20,
@@ -310,13 +399,11 @@ const styles = StyleSheet.create({
   },
   greeting: {
     fontSize: 16,
-    color: "#6c757d",
     marginBottom: 4,
   },
   userName: {
     fontSize: 28,
     fontWeight: "700",
-    color: "#212529",
   },
   headerActions: {
     alignItems: "flex-end",
@@ -325,12 +412,10 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#e9ecef",
     justifyContent: "center",
     alignItems: "center",
   },
   enhancedHeader: {
-    backgroundColor: "white",
     paddingHorizontal: 20,
     paddingVertical: 24,
     marginHorizontal: 20,
@@ -363,14 +448,12 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 12,
     fontSize: 16,
-    color: "#1E293B",
     fontWeight: "500",
   },
   clearSearchButton: {
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: "#F1F5F9",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -387,12 +470,10 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: "700",
-    color: "#1E293B",
     marginBottom: 4,
   },
   headerSubtitle: {
     fontSize: 14,
-    color: "#64748B",
     lineHeight: 20,
   },
 
@@ -400,7 +481,6 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: "#6366F1",
     justifyContent: "center",
     alignItems: "center",
     shadowColor: "#6366F1",
@@ -416,7 +496,6 @@ const styles = StyleSheet.create({
   },
   filterContainer: {
     flexDirection: "row",
-    backgroundColor: "#F1F5F9",
     borderRadius: 16,
     padding: 6,
     gap: 4,
@@ -432,7 +511,6 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   filterTabActive: {
-    backgroundColor: "white",
     shadowColor: "#6366F1",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -442,10 +520,8 @@ const styles = StyleSheet.create({
   filterTabText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#94A3B8",
   },
   filterTabTextActive: {
-    color: "#6366F1",
     fontWeight: "700",
   },
   loadingContainer: {
@@ -454,7 +530,6 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 16,
-    color: "#64748B",
     marginTop: 16,
     fontWeight: "500",
   },
@@ -466,12 +541,10 @@ const styles = StyleSheet.create({
   errorTitle: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#EF4444",
     marginBottom: 8,
   },
   errorMessage: {
     fontSize: 16,
-    color: "#64748B",
     marginBottom: 24,
     textAlign: "center",
     lineHeight: 24,
@@ -479,7 +552,6 @@ const styles = StyleSheet.create({
   retryButton: {
     paddingVertical: 14,
     paddingHorizontal: 28,
-    backgroundColor: "#6366F1",
     borderRadius: 24,
     shadowColor: "#6366F1",
     shadowOffset: { width: 0, height: 4 },
@@ -488,7 +560,6 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   retryButtonText: {
-    color: "white",
     fontSize: 16,
     fontWeight: "600",
   },
@@ -505,7 +576,6 @@ const styles = StyleSheet.create({
   footerText: {
     marginLeft: 12,
     fontSize: 14,
-    color: "#64748B",
     fontWeight: "500",
   },
   emptyContainer: {
@@ -522,20 +592,17 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 22,
     fontWeight: "700",
-    color: "#1E293B",
     marginBottom: 12,
     textAlign: "center",
   },
   emptySubtitle: {
     fontSize: 16,
-    color: "#64748B",
     textAlign: "center",
     lineHeight: 24,
     marginBottom: 32,
     maxWidth: 280,
   },
   createFirstPostButton: {
-    backgroundColor: "#6366F1",
     paddingVertical: 16,
     paddingHorizontal: 32,
     borderRadius: 24,
@@ -546,7 +613,6 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   createFirstPostButtonText: {
-    color: "white",
     fontSize: 16,
     fontWeight: "600",
   },

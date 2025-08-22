@@ -33,6 +33,6 @@ export interface Like {
 }
 
 export interface PostWithLikes extends Post {
-  likes_count?: number;
+  likes?: Array<{ count: number }>;
   is_liked?: boolean;
 }

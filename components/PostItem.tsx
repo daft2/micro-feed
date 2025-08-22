@@ -3,10 +3,11 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Icon from "react-native-remix-icon";
 import { useAuth } from "../lib/auth-context";
 import { useLike } from "../lib/hooks/useLike";
-import { Post } from "../lib/types/post";
+import { useThemeColors } from "../lib/hooks/useThemeColors";
+import { PostWithLikes } from "../lib/types/post";
 
 interface PostItemProps {
-  post: Post;
+  post: PostWithLikes;
   onDelete?: (postId: string) => void;
   isOwnPost?: boolean;
 }
@@ -18,6 +19,7 @@ function PostItemComponent({
 }: PostItemProps) {
   const { user } = useAuth();
   const { like, unlike, isLiking, isUnliking } = useLike();
+  const colors = useThemeColors();
 
   const formatTimestamp = (timestamp: string) => {
     const date = new Date(timestamp);
@@ -39,14 +41,8 @@ function PostItemComponent({
     () => post.author.username,
     [post.author.username]
   );
-  const likesCount = useMemo(
-    () => (post as any).likes?.[0]?.count || 0,
-    [post.likes]
-  );
-  const isLiked = useMemo(
-    () => (post as any).is_liked || false,
-    [post.is_liked]
-  );
+  const likesCount = useMemo(() => post.likes?.[0]?.count || 0, [post.likes]);
+  const isLiked = useMemo(() => post.is_liked || false, [post.is_liked]);
 
   // Memoized callback functions to prevent unnecessary re-renders
   const handleLikeToggle = useCallback(() => {
@@ -64,33 +60,51 @@ function PostItemComponent({
   }, [onDelete, post.id]);
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[styles.container, { backgroundColor: colors.backgroundCard }]}
+    >
       <View style={styles.header}>
         <View style={styles.authorInfo}>
-          <Text style={styles.authorName}>{authorDisplayName}</Text>
-          <Text style={styles.timestamp}>
+          <Text style={[styles.authorName, { color: colors.text }]}>
+            {authorDisplayName}
+          </Text>
+          <Text style={[styles.timestamp, { color: colors.textSecondary }]}>
             {formatTimestamp(post.created_at)}
           </Text>
         </View>
         {isOwnPost && onDelete && (
           <TouchableOpacity
-            style={styles.deleteButton}
+            style={[styles.deleteButton, { backgroundColor: colors.error }]}
             onPress={handleDelete}
             accessibilityLabel={`Delete post by ${authorDisplayName}`}
             accessibilityHint="Double tap to delete this post"
             accessibilityRole="button"
           >
-            <Text style={styles.deleteButtonText}>×</Text>
+            <Text
+              style={[styles.deleteButtonText, { color: colors.textInverse }]}
+            >
+              ×
+            </Text>
           </TouchableOpacity>
         )}
       </View>
 
-      <Text style={styles.content}>{post.content}</Text>
+      <Text style={[styles.content, { color: colors.text }]}>
+        {post.content}
+      </Text>
 
       {/* Like Button */}
-      <View style={styles.actionsContainer}>
+      <View
+        style={[styles.actionsContainer, { borderTopColor: colors.border }]}
+      >
         <TouchableOpacity
-          style={styles.likeButton}
+          style={[
+            styles.likeButton,
+            {
+              backgroundColor: colors.backgroundSecondary,
+              borderColor: colors.border,
+            },
+          ]}
           onPress={handleLikeToggle}
           disabled={isLiking || isUnliking}
           accessibilityLabel={`${
@@ -106,10 +120,16 @@ function PostItemComponent({
             <Icon
               name={isLiked ? "heart-fill" : "heart-line"}
               size={16}
-              color={isLiked ? "#EF4444" : "#94A3B8"}
+              color={isLiked ? colors.error : colors.textTertiary}
             />
           </View>
-          <Text style={[styles.likesCount, isLiked && styles.likesCountActive]}>
+          <Text
+            style={[
+              styles.likesCount,
+              { color: isLiked ? colors.error : colors.textSecondary },
+              isLiked && styles.likesCountActive,
+            ]}
+          >
             {likesCount}
           </Text>
         </TouchableOpacity>
@@ -120,7 +140,6 @@ function PostItemComponent({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "white",
     padding: 20,
     marginHorizontal: 20,
     marginVertical: 8,
@@ -146,25 +165,21 @@ const styles = StyleSheet.create({
   authorName: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#1E293B",
     marginBottom: 4,
   },
   timestamp: {
     fontSize: 13,
-    color: "#64748B",
     fontWeight: "500",
   },
   content: {
     fontSize: 16,
     lineHeight: 24,
-    color: "#334155",
     marginBottom: 4,
   },
   deleteButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#EF4444",
     justifyContent: "center",
     alignItems: "center",
     shadowColor: "#EF4444",
@@ -174,7 +189,6 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   deleteButtonText: {
-    color: "white",
     fontSize: 18,
     fontWeight: "bold",
     lineHeight: 20,
@@ -186,7 +200,6 @@ const styles = StyleSheet.create({
     marginTop: 16,
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: "#F1F5F9",
   },
   likeButton: {
     flexDirection: "row",
@@ -194,9 +207,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderRadius: 22,
-    backgroundColor: "#F8FAFC",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
     minHeight: 44,
     minWidth: 44,
   },
