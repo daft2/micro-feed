@@ -5,8 +5,11 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { Stack } from "expo-router";
+import React from "react";
 import "react-native-gesture-handler";
+import { Toast } from "../components/Toast";
 import { AuthProvider } from "../lib/auth-context";
+import { ToastProvider, useToast } from "../lib/contexts/ToastContext";
 import { MagicLinkHandler } from "../lib/magic-link-handler";
 
 // Configure onlineManager for React Native
@@ -26,18 +29,39 @@ const queryClient = new QueryClient({
   },
 });
 
+function AppContent() {
+  const { toast, hideToast } = useToast();
+
+  return (
+    <>
+      <MagicLinkHandler />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+        }}
+      >
+        <Stack.Screen name="index" />
+        <Stack.Screen name="create-post" />
+      </Stack>
+
+      {/* Global Toast Notification */}
+      <Toast
+        visible={toast.visible}
+        message={toast.message}
+        type={toast.type}
+        onHide={hideToast}
+      />
+    </>
+  );
+}
+
 export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
-        <MagicLinkHandler />
-        <Stack
-          screenOptions={{
-            headerShown: false,
-          }}
-        >
-          <Stack.Screen name="index" />
-        </Stack>
+        <ToastProvider>
+          <AppContent />
+        </ToastProvider>
       </AuthProvider>
     </QueryClientProvider>
   );
