@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -48,6 +48,32 @@ export default function HomeScreen() {
       showToast("Failed to refresh posts", "error");
     }
   };
+
+  // Memoized callbacks for FlatList performance
+  const keyExtractor = useCallback((item: Post) => item.id, []);
+  const getItemLayout = useCallback(
+    (data: any, index: number) => ({
+      length: 180, // Approximate height of PostItem
+      offset: 180 * index,
+      index,
+    }),
+    []
+  );
+  const handleEndReached = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const renderFooter = useCallback(
+    () =>
+      isFetchingNextPage ? (
+        <View style={styles.footerLoader}>
+          <ActivityIndicator size="small" color="#6366F1" />
+          <Text style={styles.footerText}>Loading more posts...</Text>
+        </View>
+      ) : null,
+    [isFetchingNextPage]
+  );
 
   return (
     <SafeAreaView style={styles.container}>
@@ -208,22 +234,16 @@ export default function HomeScreen() {
                 isOwnPost={item.author_id === user?.id}
               />
             )}
-            keyExtractor={(item) => item.id}
+            keyExtractor={keyExtractor}
+            getItemLayout={getItemLayout}
+            removeClippedSubviews={true}
+            maxToRenderPerBatch={10}
+            windowSize={10}
+            initialNumToRender={5}
             contentContainerStyle={styles.listContainer}
-            onEndReached={() => {
-              if (hasNextPage && !isFetchingNextPage) {
-                fetchNextPage();
-              }
-            }}
+            onEndReached={handleEndReached}
             onEndReachedThreshold={0.1}
-            ListFooterComponent={() =>
-              isFetchingNextPage ? (
-                <View style={styles.footerLoader}>
-                  <ActivityIndicator size="small" color="#6366F1" />
-                  <Text style={styles.footerText}>Loading more posts...</Text>
-                </View>
-              ) : null
-            }
+            ListFooterComponent={renderFooter}
             refreshControl={
               <RefreshControl
                 refreshing={isLoading}

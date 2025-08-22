@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useCallback, useMemo } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Icon from "react-native-remix-icon";
 import { useAuth } from "../lib/auth-context";
@@ -11,7 +11,11 @@ interface PostItemProps {
   isOwnPost?: boolean;
 }
 
-export function PostItem({ post, onDelete, isOwnPost = false }: PostItemProps) {
+function PostItemComponent({
+  post,
+  onDelete,
+  isOwnPost = false,
+}: PostItemProps) {
   const { user } = useAuth();
   const { like, unlike, isLiking, isUnliking } = useLike();
 
@@ -30,30 +34,40 @@ export function PostItem({ post, onDelete, isOwnPost = false }: PostItemProps) {
     }
   };
 
-  const getAuthorDisplayName = (post: Post) => {
-    return post.author.username; // Username is required in your schema
-  };
+  // Memoized values to prevent unnecessary recalculations
+  const authorDisplayName = useMemo(
+    () => post.author.username,
+    [post.author.username]
+  );
+  const likesCount = useMemo(
+    () => (post as any).likes?.[0]?.count || 0,
+    [post.likes]
+  );
+  const isLiked = useMemo(
+    () => (post as any).is_liked || false,
+    [post.is_liked]
+  );
 
-  const handleLikeToggle = () => {
+  // Memoized callback functions to prevent unnecessary re-renders
+  const handleLikeToggle = useCallback(() => {
     if (!user) return;
-
-    const isLiked = (post as any).is_liked;
 
     if (isLiked) {
       unlike({ postId: post.id, userId: user.id });
     } else {
       like({ postId: post.id, userId: user.id });
     }
-  };
+  }, [user, isLiked, unlike, like, post.id, user?.id]);
 
-  const likesCount = (post as any).likes?.[0]?.count || 0;
-  const isLiked = (post as any).is_liked || false;
+  const handleDelete = useCallback(() => {
+    onDelete?.(post.id);
+  }, [onDelete, post.id]);
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <View style={styles.authorInfo}>
-          <Text style={styles.authorName}>{getAuthorDisplayName(post)}</Text>
+          <Text style={styles.authorName}>{authorDisplayName}</Text>
           <Text style={styles.timestamp}>
             {formatTimestamp(post.created_at)}
           </Text>
@@ -61,8 +75,8 @@ export function PostItem({ post, onDelete, isOwnPost = false }: PostItemProps) {
         {isOwnPost && onDelete && (
           <TouchableOpacity
             style={styles.deleteButton}
-            onPress={() => onDelete(post.id)}
-            accessibilityLabel={`Delete post by ${getAuthorDisplayName(post)}`}
+            onPress={handleDelete}
+            accessibilityLabel={`Delete post by ${authorDisplayName}`}
             accessibilityHint="Double tap to delete this post"
             accessibilityRole="button"
           >
@@ -81,7 +95,7 @@ export function PostItem({ post, onDelete, isOwnPost = false }: PostItemProps) {
           disabled={isLiking || isUnliking}
           accessibilityLabel={`${
             isLiked ? "Unlike" : "Like"
-          } post by ${getAuthorDisplayName(post)}`}
+          } post by ${authorDisplayName}`}
           accessibilityHint={`Double tap to ${
             isLiked ? "unlike" : "like"
           } this post`}
@@ -201,3 +215,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 });
+
+// Memoize the component to prevent unnecessary re-renders
+export const PostItem = React.memo(PostItemComponent);

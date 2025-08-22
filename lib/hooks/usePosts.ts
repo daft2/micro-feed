@@ -3,7 +3,7 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useToast } from "../contexts/ToastContext";
 import { postsService } from "../services/posts";
 import { CreatePostData } from "../types/post";
@@ -57,8 +57,11 @@ export function usePosts(filter?: "all" | "mine", search?: string) {
     },
   });
 
-  // Flatten all posts from all pages
-  const posts = data?.pages.flatMap((page) => page.posts) ?? [];
+  // Flatten all posts from all pages (memoized)
+  const posts = useMemo(
+    () => data?.pages.flatMap((page) => page.posts) ?? [],
+    [data?.pages]
+  );
 
   // Check user likes for all posts
   useEffect(() => {
@@ -82,7 +85,22 @@ export function usePosts(filter?: "all" | "mine", search?: string) {
         });
       });
     }
-  }, [posts, queryClient, filter]);
+  }, [posts, queryClient, filter, search]);
+
+  // Memoized callbacks to prevent unnecessary re-renders
+  const createPost = useCallback(
+    (postData: CreatePostData) => {
+      createPostMutation.mutate(postData);
+    },
+    [createPostMutation]
+  );
+
+  const deletePost = useCallback(
+    (postId: string) => {
+      deletePostMutation.mutate(postId);
+    },
+    [deletePostMutation]
+  );
 
   return {
     posts,
@@ -93,10 +111,10 @@ export function usePosts(filter?: "all" | "mine", search?: string) {
     isError,
     error,
     refetch,
-    createPost: createPostMutation.mutate,
+    createPost,
     createPostAsync: createPostMutation.mutateAsync,
     isCreatingPost: createPostMutation.isPending,
-    deletePost: deletePostMutation.mutate,
+    deletePost,
     isDeletingPost: deletePostMutation.isPending,
   };
 }
