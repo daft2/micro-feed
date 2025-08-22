@@ -44,6 +44,15 @@ function PostItemComponent({
   const likesCount = useMemo(() => post.likes?.[0]?.count || 0, [post.likes]);
   const isLiked = useMemo(() => post.is_liked || false, [post.is_liked]);
 
+  // Debug logging
+  console.log("🎯 PostItem render:", {
+    postId: post.id,
+    likesCount,
+    isLiked,
+    likes: post.likes,
+    is_liked: post.is_liked,
+  });
+
   // Memoized callback functions to prevent unnecessary re-renders
   const handleLikeToggle = useCallback(() => {
     if (!user) return;

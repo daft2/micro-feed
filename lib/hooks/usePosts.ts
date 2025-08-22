@@ -4,6 +4,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo } from "react";
+import { useAuth } from "../auth-context";
 import { useToast } from "../contexts/ToastContext";
 import { postsService } from "../services/posts";
 import { CreatePostData } from "../types/post";
@@ -12,6 +13,7 @@ import { getErrorMessage } from "../utils/errorHandling";
 export function usePosts(filter?: "all" | "mine", search?: string) {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
+  const { user } = useAuth();
 
   const {
     data,
@@ -35,7 +37,7 @@ export function usePosts(filter?: "all" | "mine", search?: string) {
     mutationFn: (postData: CreatePostData) => postsService.createPost(postData),
     onSuccess: () => {
       showToast("Post created successfully!", "success");
-      // Invalidate and refetch posts to show the new post
+      // Invalidate queries to show the new post
       queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
     onError: (err) => {
@@ -48,7 +50,7 @@ export function usePosts(filter?: "all" | "mine", search?: string) {
     mutationFn: (postId: string) => postsService.deletePost(postId),
     onSuccess: () => {
       showToast("Post deleted successfully!", "success");
-      // Invalidate and refetch posts to remove the deleted post
+      // Invalidate queries to remove the deleted post
       queryClient.invalidateQueries({ queryKey: ["posts"] });
     },
     onError: (err) => {
@@ -86,6 +88,9 @@ export function usePosts(filter?: "all" | "mine", search?: string) {
       });
     }
   }, [posts, queryClient, filter, search]);
+
+  // Note: Realtime integration temporarily disabled to fix app startup issues
+  // Will be re-enabled once basic functionality is working
 
   // Memoized callbacks to prevent unnecessary re-renders
   const createPost = useCallback(

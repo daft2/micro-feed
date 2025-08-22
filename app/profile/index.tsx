@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import Icon from "react-native-remix-icon";
 import { SafeAreaView } from "react-native-safe-area-context";
+
 import { ThemeToggle } from "../../components/ThemeToggle";
 import { useAuth } from "../../lib/auth-context";
 import { useThemeColors } from "../../lib/hooks/useThemeColors";
@@ -82,42 +83,12 @@ export default function ProfileScreen() {
           <Text style={[styles.email, { color: colors.textSecondary }]}>
             {user?.email}
           </Text>
-
-          <View
-            style={[
-              styles.statsContainer,
-              { backgroundColor: colors.backgroundSecondary },
-            ]}
-          >
-            <View style={styles.statItem}>
-              <Text style={[styles.statNumber, { color: colors.text }]}>0</Text>
-              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
-                Posts
-              </Text>
-            </View>
-            <View
-              style={[styles.statDivider, { backgroundColor: colors.border }]}
-            />
-            <View style={styles.statItem}>
-              <Text style={[styles.statNumber, { color: colors.text }]}>0</Text>
-              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
-                Likes
-              </Text>
-            </View>
-            <View
-              style={[styles.statDivider, { backgroundColor: colors.border }]}
-            />
-            <View style={styles.statItem}>
-              <Text style={[styles.statNumber, { color: colors.text }]}>0</Text>
-              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
-                Following
-              </Text>
-            </View>
-          </View>
         </View>
 
         {/* Theme Toggle Section */}
         <ThemeToggle />
+
+        {/* Realtime Status Section - Temporarily disabled */}
 
         {/* Sign Out Section */}
         <View style={styles.signOutSection}>
@@ -151,8 +122,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 20,
     backgroundColor: "white",
     borderBottomWidth: 1,
     borderBottomColor: "#F1F5F9",
@@ -179,7 +148,6 @@ const styles = StyleSheet.create({
   profileHero: {
     backgroundColor: "white",
     paddingHorizontal: 20,
-    paddingVertical: 32,
     alignItems: "center",
     borderBottomWidth: 1,
     borderBottomColor: "#F1F5F9",

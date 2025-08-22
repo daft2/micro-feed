@@ -46,12 +46,17 @@ export function useLike() {
 
       // Update search queries by finding all existing post queries and updating them
       const allQueries = queryClient.getQueriesData({ queryKey: ["posts"] });
+      console.log(
+        "🔍 Found queries to update:",
+        allQueries.map(([key]) => key)
+      );
       allQueries.forEach(([queryKey, data]) => {
         if (Array.isArray(queryKey) && queryKey.length >= 2) {
           queryClient.setQueryData(queryKey, updatePostLikes);
         }
       });
 
+      console.log("✅ Cache updated for like:", postId);
       // Return a context object with the snapshotted values
       return { previousPosts, previousPostsAll, previousPostsMine };
     },
@@ -221,7 +226,6 @@ export function useLike() {
     onSuccess: () => {
       console.log("🎉 Unlike mutation succeeded");
       showToast("Post unliked successfully!", "success");
-      // No need to invalidate queries - optimistic updates handle the UI
     },
     onError: (err, variables, context) => {
       console.error("❌ Unlike mutation error:", err);
